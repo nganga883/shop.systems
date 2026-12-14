@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stockroom | Shop management</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172b27;
+      --muted: #77847f;
+      --green: #14745e;
+      --green-dark: #105d4c;
+      --forest: #173b32;
+      --forest-mid: #285447;
+      --mint: #d7eee4;
+      --mint-dark: #17634f;
+      --line: #e7ece9;
+      --paper: #fff;
+      --wash: #f4f7f5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--wash);
+      color: var(--ink);
+      font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      display: flex;
+      flex-direction: column;
+      width: 238px;
+      padding: 28px 18px;
+      background: var(--forest);
+      color: #eaf4f0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 10px 36px;
+      font-size: 17px;
+      font-weight: 750;
+      letter-spacing: -.3px;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--mint);
+      color: var(--mint-dark);
+      font-size: 18px;
+    }
+
+    .nav-label {
+      padding: 0 12px 9px;
+      color: #9eb7ae;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .nav { display: grid; gap: 7px; }
+
+    .nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 13px;
+      border-radius: 9px;
+      color: #c6d8d1;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .nav a:hover, .nav a.active { background: var(--forest-mid); color: white; }
+    .nav-icon { width: 19px; text-align: center; font-size: 16px; }
+
+    .side-note {
+      margin-top: auto;
+      padding: 15px;
+      border: 1px solid #386154;
+      border-radius: 12px;
+      color: #c8d9d3;
+      font-size: 12px;
+    }
+
+    .side-note strong { display: block; margin-bottom: 4px; color: white; }
+
+    main {
+      max-width: 1500px;
+      margin-left: 238px;
+      padding: 35px clamp(22px, 4vw, 58px) 60px;
+      min-width: 0;
+    }
+
+    .topbar, .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .topbar { margin-bottom: 31px; }
+    .eyebrow { color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: 1.2px; text-transform: uppercase; }
+    h1 { margin: 4px 0 0; font-size: 28px; line-height: 1.2; letter-spacing: -.8px; }
+    h2 { margin: 0; font-size: 17px; letter-spacing: -.3px; }
+    .today, .subtext { color: var(--muted); }
+    .today { font-size: 13px; }
+    .subtext { margin: 3px 0 0; font-size: 12px; }
+
+    .button {
+      display: inline-flex;
+      min-height: 40px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--green);
+      color: white;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .button:hover { background: var(--green-dark); }
+    .button.small { min-height: 32px; padding: 6px 10px; font-size: 12px; }
+    .button.light { border: 1px solid var(--line); background: white; color: var(--ink); }
+    .button.danger { border: 1px solid #f0d8d3; background: white; color: #a34332; }
+    .button:disabled { cursor: not-allowed; opacity: .5; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+      margin-bottom: 27px;
+    }
+
+    .metric { padding: 18px 19px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+    .metric-label { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .metric-value { display: block; margin-top: 8px; font-size: 24px; font-weight: 750; letter-spacing: -.6px; }
+    .metric-foot { margin-top: 3px; color: var(--muted); font-size: 11px; }
+
+    .section {
+      margin-top: 25px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+      scroll-margin-top: 20px;
+    }
+
+    .section-head { margin-bottom: 18px; }
+    .search, .date-filter { display: flex; align-items: center; gap: 8px; }
+
+    .search input, .date-filter input, .date-filter select,
+    .field input, .field select {
+      min-height: 39px;
+      padding: 8px 11px;
+      border: 1px solid #dfe6e2;
+      border-radius: 7px;
+      background: white;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .search input { width: 210px; }
+    .date-filter input, .date-filter select { min-height: 36px; padding: 6px 9px; }
+    input:focus, select:focus { border-color: #73ae9d; box-shadow: 0 0 0 3px #e4f2ec; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+
+    th {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .8px;
+      text-align: left;
+      text-transform: uppercase;
+    }
+
+    td { padding: 13px 12px; border-bottom: 1px solid #edf0ee; font-size: 13px; }
+    tr:last-child td { border-bottom: 0; }
+    .product-name { font-weight: 700; }
+    .muted { color: var(--muted); }
+
+    .stock-pill {
+      display: inline-block;
+      min-width: 42px;
+      padding: 3px 8px;
+      border-radius: 20px;
+      background: #e7f3ed;
+      color: #17694f;
+      font-size: 11px;
+      font-weight: 750;
+      text-align: center;
+    }
+
+    .stock-pill.low { background: #fff1df; color: #a35c20; }
+    .actions { display: flex; align-items: center; gap: 7px; }
+    details { position: relative; }
+
+    details summary {
+      display: inline-flex;
+      min-height: 32px;
+      align-items: center;
+      padding: 5px 9px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      color: #43534d;
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    details summary::-webkit-details-marker { display: none; }
+
+    .edit-panel {
+      position: absolute;
+      z-index: 2;
+      top: 38px;
+      right: 0;
+      width: 285px;
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: white;
+      box-shadow: 0 12px 35px #18372b1c;
+      white-space: normal;
+    }
+
+    .edit-panel .field { margin-bottom: 9px; }
+
+    .edit-panel label, .field label {
+      display: block;
+      margin-bottom: 4px;
+      color: #53635d;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .field input, .field select { width: 100%; }
+    .edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .empty { padding: 34px 14px; color: var(--muted); text-align: center; }
+    .empty strong { display: block; margin-bottom: 4px; color: var(--ink); }
+
+    .add-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr .8fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .flash { margin-bottom: 17px; padding: 11px 14px; border-radius: 8px; font-size: 13px; }
+    .flash.success { background: #e7f5ed; color: #17694f; }
+    .flash.error { background: #fff0ec; color: #9b3e30; }
+
+    @media (max-width: 1050px) {
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .add-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .add-grid .button { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 720px) {
+      .sidebar { position: static; width: auto; padding: 13px 16px; }
+      .brand { padding: 0 2px 12px; }
+      .nav-label, .side-note { display: none; }
+      .nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .nav a { min-width: 0; min-height: 48px; flex-direction: column; justify-content: center; gap: 3px; padding: 6px 3px; font-size: 10px; line-height: 1.15; text-align: center; }
+      main { width: 100%; min-width: 0; margin: 0; padding: 24px 15px 45px; }
+      .topbar { align-items: flex-start; flex-direction: column; gap: 13px; }
+      .topbar > div:last-child { width: 100%; justify-content: space-between; }
+      .today { display: none; }
+      h1 { font-size: 24px; }
+      .metrics { gap: 9px; }
+      .metric { padding: 14px; }
+      .metric-value { font-size: 19px; }
+      .section { min-width: 0; padding: 16px 12px; }
+      .section-head { align-items: stretch; flex-direction: column; }
+      .search { width: 100%; }
+      .search input { width: auto; min-width: 0; flex: 1; }
+      .date-filter { width: 100%; max-width: 100%; flex-wrap: wrap; }
+      .date-filter input, .date-filter select { max-width: 100%; }
+      #period-value { min-width: 125px; flex: 1; }
+      .table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      details summary { min-height: 40px; }
+      .edit-panel { position: fixed; z-index: 20; inset: auto 12px 12px; width: auto; max-height: min(78vh, 560px); overflow-y: auto; box-shadow: 0 12px 35px #18372b33; }
+      .button.small { min-height: 38px; }
+      .add-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 380px) {
+      main { padding-right: 11px; padding-left: 11px; }
+      .metric { padding: 12px 10px; }
+      .metric-value { font-size: 17px; overflow-wrap: anywhere; }
+      .metric-foot { font-size: 10px; }
+      .date-filter { gap: 6px; }
+      .date-filter input, .date-filter select { min-height: 40px; font-size: 12px; }
+      .add-grid { gap: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('home') }}">
+      <span class="brand-mark">▦</span>
+      <span>Stockroom</span>
+    </a>
+
+    <div class="nav-label">Workspace</div>
+    <nav class="nav" aria-label="Main navigation">
+      <a class="active" href="{{ url_for('home') }}">
+        <span class="nav-icon">⌂</span>Dashboard
+      </a>
+      <a href="#stock"><span class="nav-icon">▤</span>All stock</a>
+      <a href="#sold-items"><span class="nav-icon">✓</span>Sold items</a>
+      <a href="#add-stock"><span class="nav-icon">＋</span>Add new stock</a>
+    </nav>
+
+    <div class="side-note">
+      <strong>Shop management</strong>
+      Keep your products, stock levels and daily sales in one place.
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">Shop management</div>
+        <h1>Good day. Here's your shop.</h1>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px">
+        <span class="today">Inventory overview</span>
+        <a class="button" href="#add-stock">＋ Add stock</a>
+      </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}" role="status">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <section class="metrics" aria-label="Shop summary">
+      <article class="metric">
+        <span class="metric-label">Sales for selected period</span>
+        <strong class="metric-value">KSh {{ "{:,.0f}".format(total) }}</strong>
+        <div class="metric-foot">Money received in this period and payment filter</div>
+      </article>
+      <article class="metric">
+        <span class="metric-label">Profit for selected period</span>
+        <strong class="metric-value">KSh {{ "{:,.0f}".format(profit) }}</strong>
+        <div class="metric-foot">Uses recorded sale prices and item costs</div>
+      </article>
+      <article class="metric">
+        <span class="metric-label">Stock value</span>
+        <strong class="metric-value">KSh {{ "{:,.0f}".format(stock_value) }}</strong>
+        <div class="metric-foot">Based on the current quantities in your stock</div>
+      </article>
+    </section>
+
+    <section class="section" id="sold-items">
+      <div class="section-head">
+        <div>
+          <h2>Sales analysis</h2>
+          <p class="subtext">Review sales for a day or month and filter by payment method.</p>
+        </div>
+
+        <form
+          class="date-filter"
+          id="analysis-filter"
+          action="{{ url_for('home') }}#sold-items"
+          method="get"
+        >
+          {% if query %}
+            <input type="hidden" name="q" value="{{ query }}">
+          {% endif %}
+
+          <label for="period-select" class="muted" style="font-size:12px">Period</label>
+          <select id="period-select" name="period">
+            <option value="day" {{ 'selected' if selected_period == 'day' }}>Day</option>
+            <option value="month" {{ 'selected' if selected_period == 'month' }}>Month</option>
+          </select>
+          <input
+            id="period-value"
+            type="{{ 'date' if selected_period == 'day' else 'month' }}"
+            name="period_value"
+            value="{{ period_value }}"
+            required
+            aria-label="Select day or month"
+          >
+          <select name="payment_method" aria-label="Filter by payment method">
+            <option value="All" {{ 'selected' if selected_method == 'All' }}>All payments</option>
+            {% for method in ['Cash', 'M-Pesa', 'Bank'] %}
+              <option value="{{ method }}" {{ 'selected' if selected_method == method }}>
+                {{ method }}
+              </option>
+            {% endfor %}
+          </select>
+          <button class="button light small" type="submit">Apply</button>
+        </form>
+      </div>
+
+      {% if sold_items %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Units sold</th>
+                <th>Sales total</th>
+                <th>Payment</th>
+                <th>Now in stock</th>
+                <th>Restock</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in sold_items %}
+                <tr>
+                  <td class="product-name">{{ item["name"] }}</td>
+                  <td>{{ item["quantity_sold"] }}</td>
+                  <td>KSh {{ "{:,.0f}".format(item["sales_total"]) }}</td>
+                  <td>{{ item["payment_method"] }}</td>
+                  <td>
+                    <span class="stock-pill {{ 'low' if item['stock_left'] <= 5 else '' }}">
+                      {{ item["stock_left"] }}
+                    </span>
+                  </td>
+                  <td>
+                    <form
+                      action="{{ url_for('add_stock', product_id=item['id']) }}"
+                      method="post"
+                      style="display:flex;gap:6px;align-items:center"
+                    >
+                      <input type="hidden" name="report_period" value="{{ selected_period }}">
+                      <input type="hidden" name="report_period_value" value="{{ period_value }}">
+                      <input type="hidden" name="report_payment_method" value="{{ selected_method }}">
+                      <input
+                        name="quantity"
+                        type="number"
+                        min="1"
+                        value="{{ item['quantity_sold'] }}"
+                        required
+                        aria-label="Units to restock for {{ item['name'] }}"
+                        style="width:76px;min-height:32px;padding:4px 6px;border:1px solid var(--line);border-radius:7px"
+                      >
+                      <button class="button small" type="submit">Restock</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty">
+          <strong>No sales match these filters</strong>
+          Try another period or payment method, or record a sale to see it here.
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="section" id="stock">
+      <div class="section-head">
+        <div>
+          <h2>All stock</h2>
+          <p class="subtext">View, update, sell or remove products in your shop.</p>
+        </div>
+        <form class="search" action="{{ url_for('home') }}#stock" method="get">
+          <input
+            type="search"
+            name="q"
+            value="{{ query }}"
+            placeholder="Search products…"
+            aria-label="Search products"
+          >
+          <button class="button light small" type="submit">Search</button>
+        </form>
+      </div>
+
+      {% if products %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Selling price</th>
+                <th>Available</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for product in products %}
+                <tr>
+                  <td class="product-name">{{ product["name"] }}</td>
+                  <td>KSh {{ "{:,.0f}".format(product["selling_price"]) }}</td>
+                  <td>
+                    <span class="stock-pill {{ 'low' if product['quantity'] <= 5 else '' }}">
+                      {{ product["quantity"] }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="actions">
+                      <details>
+                        <summary>Sell</summary>
+                        <form
+                          class="edit-panel"
+                          action="{{ url_for('record_sale', product_id=product['id']) }}"
+                          method="post"
+                        >
+                          <input type="hidden" name="report_period" value="{{ selected_period }}">
+                          <input type="hidden" name="report_period_value" value="{{ period_value }}">
+                          <input type="hidden" name="report_payment_method" value="{{ selected_method }}">
+
+                          <div class="field">
+                            <label>Quantity sold</label>
+                            <input
+                              name="quantity"
+                              type="number"
+                              min="1"
+                              max="{{ product['quantity'] }}"
+                              value="1"
+                              required
+                              {{ 'disabled' if product['quantity'] == 0 }}
+                            >
+                          </div>
+                          <div class="field">
+                            <label>Price per item sold (KSh)</label>
+                            <input
+                              name="selling_price"
+                              type="number"
+                              min="0"
+                              step="1"
+                              value="{{ product['selling_price'] }}"
+                              required
+                              {{ 'disabled' if product['quantity'] == 0 }}
+                            >
+                          </div>
+                          <div class="field">
+                            <label>Payment method</label>
+                            <select
+                              name="payment_method"
+                              required
+                              {{ 'disabled' if product['quantity'] == 0 }}
+                            >
+                              <option value="Cash">Cash</option>
+                              <option value="M-Pesa">M-Pesa</option>
+                              <option value="Bank">Bank</option>
+                            </select>
+                          </div>
+                          <button
+                            class="button small"
+                            type="submit"
+                            {{ 'disabled' if product['quantity'] == 0 }}
+                          >Confirm sale</button>
+                        </form>
+                      </details>
+
+                      <details>
+                        <summary>Edit</summary>
+                        <form
+                          class="edit-panel"
+                          action="{{ url_for('edit_product', product_id=product['id']) }}"
+                          method="post"
+                        >
+                          <div class="field">
+                            <label>Product name</label>
+                            <input name="name" value="{{ product['name'] }}" required>
+                          </div>
+                          <div class="edit-grid">
+                            <div class="field">
+                              <label>Buying price</label>
+                              <input
+                                name="buying_price"
+                                type="number"
+                                min="0"
+                                value="{{ product['buying_price'] }}"
+                                required
+                              >
+                            </div>
+                            <div class="field">
+                              <label>Selling price</label>
+                              <input
+                                name="selling_price"
+                                type="number"
+                                min="0"
+                                value="{{ product['selling_price'] }}"
+                                required
+                              >
+                            </div>
+                          </div>
+                          <div class="field">
+                            <label>Quantity</label>
+                            <input
+                              name="quantity"
+                              type="number"
+                              min="0"
+                              value="{{ product['quantity'] }}"
+                              required
+                            >
+                          </div>
+                          <button class="button small" type="submit">Save changes</button>
+                        </form>
+                      </details>
+
+                      <form
+                        action="{{ url_for('remove_product', product_id=product['id']) }}"
+                        method="post"
+                        onsubmit="return confirm('Remove this product from stock?')"
+                      >
+                        <button
+                          class="button danger small"
+                          type="submit"
+                          aria-label="Delete {{ product['name'] }}"
+                        >Delete</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty">
+          <strong>
+            {{ 'No matching products' if query else 'Your stock list is empty' }}
+          </strong>
+          {{
+            'Try another search, or clear it to see all stock.'
+            if query
+            else 'Add your first product below to get started.'
+          }}
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="section" id="add-stock">
+      <div class="section-head">
+        <div>
+          <h2>Add new stock</h2>
+          <p class="subtext">Enter product details to add an item to your inventory.</p>
+        </div>
+      </div>
+
+      <form action="{{ url_for('create_product') }}" method="post" class="add-grid">
+        <div class="field">
+          <label for="new-name">Product name</label>
+          <input id="new-name" name="name" placeholder="e.g. Tea leaves" required maxlength="120">
+        </div>
+        <div class="field">
+          <label for="buying-price">Buying price (KSh)</label>
+          <input
+            id="buying-price"
+            name="buying_price"
+            type="number"
+            min="0"
+            step="1"
+            placeholder="0"
+            required
+          >
+        </div>
+        <div class="field">
+          <label for="selling-price">Selling price (KSh)</label>
+          <input
+            id="selling-price"
+            name="selling_price"
+            type="number"
+            min="0"
+            step="1"
+            placeholder="0"
+            required
+          >
+        </div>
+        <div class="field">
+          <label for="new-quantity">Quantity</label>
+          <input
+            id="new-quantity"
+            name="quantity"
+            type="number"
+            min="0"
+            step="1"
+            placeholder="0"
+            required
+          >
+        </div>
+        <button class="button" type="submit">＋ Add product</button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const periodSelect = document.getElementById("period-select");
+    const periodValue = document.getElementById("period-value");
+
+    periodSelect.addEventListener("change", () => {
+      const currentValue = periodValue.value;
+
+      if (periodSelect.value === "month") {
+        periodValue.type = "month";
+        periodValue.value = currentValue.slice(0, 7);
+        return;
+      }
+
+      periodValue.type = "date";
+      periodValue.value = currentValue.length === 7
+        ? `${currentValue}-01`
+        : currentValue;
+    });
+  </script>
+</body>
+</html>

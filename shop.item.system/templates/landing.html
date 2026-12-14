@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f5">
+  <meta name="description" content="A simple workspace for tracking shop stock, recording sales and checking your numbers.">
+  <title>Stockroom — your shop, in better shape</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172b27;
+      --muted: #77847f;
+      --green: #14745e;
+      --green-dark: #105d4c;
+      --forest: #173b32;
+      --mint: #d7eee4;
+      --mint-hover: #eaf4f0;
+      --paper: #fff;
+      --wash: #f4f7f5;
+      --line: #e7ece9;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--wash); color: var(--ink); font: 15px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .ambient-bg { position: fixed; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; }
+    .ambient-orb { position: absolute; display: block; width: min(58vw, 680px); aspect-ratio: 1; border-radius: 50%; filter: blur(24px); opacity: .62; animation: background-drift 16s ease-in-out infinite alternate; }
+    .ambient-orb.one { top: -180px; left: -150px; background: radial-gradient(circle, #c5e1c9 0%, #d7e9df 43%, transparent 70%); }
+    .ambient-orb.two { right: -190px; bottom: -220px; background: radial-gradient(circle, #b8ddd1 0%, #d3e8e0 43%, transparent 70%); animation-duration: 21s; animation-delay: -8s; }
+    header, main, footer { position: relative; z-index: 1; }
+    @keyframes background-drift { from { transform: translate3d(-24px, -12px, 0) scale(.92); } to { transform: translate3d(110px, 76px, 0) scale(1.12); } }
+    a { color: inherit; text-decoration: none; }
+    .shell { width: min(1160px, calc(100% - 48px)); margin: auto; }
+    .topbar { height: 82px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; font-size: 17px; font-weight: 800; letter-spacing: -.5px; }
+    .brand-mark { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 12px; background: var(--green); color: #fff; }
+    .brand-mark svg { width: 21px; height: 21px; }
+    .top-links { display: flex; align-items: center; gap: 31px; color: #526159; font-size: 13px; font-weight: 650; }
+    .top-links a:hover, .text-link:hover { color: var(--green); }
+    .button { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; gap: 9px; padding: 0 19px; border: 1px solid transparent; border-radius: 9px; background: var(--green); color: #fff; font-size: 13px; font-weight: 750; transition: transform .18s ease, background .18s ease; }
+    .button:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .button svg { width: 16px; height: 16px; }
+    .button.small { min-height: 39px; padding: 0 15px; }
+    .hero { display: grid; grid-template-columns: 1fr 1.02fr; gap: 44px; align-items: center; padding: 69px 0 85px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; }
+    .eyebrow::before { width: 22px; height: 2px; background: #8cae53; content: ""; }
+    h1 { max-width: 550px; margin: 19px 0 17px; font-size: clamp(43px, 5vw, 66px); line-height: 1.04; letter-spacing: -3.7px; }
+    h1 em { color: var(--green); font-style: normal; }
+    .hero-copy { max-width: 465px; margin: 0; color: var(--muted); font-size: 16px; line-height: 1.75; }
+    .hero-actions { display: flex; align-items: center; gap: 22px; margin-top: 29px; }
+    .text-link { display: inline-flex; align-items: center; gap: 7px; color: #42534a; font-size: 13px; font-weight: 700; }
+    .text-link svg { width: 15px; height: 15px; }
+    .quick-note { display: flex; align-items: center; gap: 9px; margin-top: 31px; color: #748078; font-size: 11px; }
+    .quick-note span:first-child { display: grid; width: 21px; height: 21px; place-items: center; border-radius: 50%; background: #e5edda; color: var(--green); font-size: 12px; font-weight: 800; }
+    .preview-wrap { position: relative; padding: 12px 0 0 17px; }
+    .preview-wrap::before { position: absolute; top: -15px; right: -6px; width: 180px; height: 180px; border-radius: 50%; background: #e9efdc; content: ""; }
+    .preview { position: relative; overflow: hidden; padding: 17px; border: 1px solid #e3e8e0; border-radius: 16px; background: var(--paper); box-shadow: 0 25px 70px #20372b14; }
+    .preview-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; border-bottom: 1px solid #eef0eb; }
+    .preview-title { font-size: 12px; font-weight: 800; }
+    .preview-caption { color: #89938c; font-size: 9px; }
+    .preview-date { padding: 6px 9px; border: 1px solid #edf0eb; border-radius: 6px; color: #69756d; font-size: 9px; }
+    .preview-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; padding: 15px 0; }
+    .mini-card { padding: 12px 10px; border: 1px solid #edf0eb; border-radius: 8px; }
+    .mini-label { color: #838e86; font-size: 8px; }
+    .mini-value { display: block; margin-top: 5px; font-size: 15px; font-weight: 800; letter-spacing: -.4px; }
+    .mini-change { color: var(--green); font-size: 8px; }
+    .preview-section-title { margin: 1px 0 8px; font-size: 10px; font-weight: 800; }
+    .preview-table { width: 100%; border-collapse: collapse; }
+    .preview-table th { padding: 7px 5px; color: #89938c; font-size: 8px; font-weight: 700; text-align: left; }
+    .preview-table td { padding: 10px 5px; border-top: 1px solid #f0f2ee; font-size: 9px; }
+    .product { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+    .product-icon { display: grid; width: 25px; height: 25px; place-items: center; border-radius: 7px; background: #f0f4e8; color: var(--green); font-size: 11px; }
+    .stock-tag { display: inline-block; padding: 3px 7px; border-radius: 20px; background: #edf6e9; color: #40724d; font-size: 8px; font-weight: 750; }
+    .stock-tag.low { background: #fff2df; color: #a36025; }
+    .preview-lower { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .lower-card { padding: 11px; border: 1px solid #edf0eb; border-radius: 8px; }
+    .lower-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+    .lower-head strong { font-size: 9px; }
+    .lower-head span { color: #89938c; font-size: 8px; }
+    .sale-line { display: flex; justify-content: space-between; gap: 5px; padding: 6px 0; border-top: 1px solid #f0f2ee; font-size: 8px; }
+    .sale-line span:first-child { color: #68756d; }
+    .sale-line strong { font-size: 8px; }
+    .payment-row { display: flex; justify-content: space-between; gap: 5px; padding: 6px 0; border-top: 1px solid #f0f2ee; color: #68756d; font-size: 8px; }
+    .payment-row b { color: #405048; font-size: 8px; }
+    .floating-note { position: absolute; right: -20px; bottom: 27px; display: flex; align-items: center; gap: 10px; padding: 12px 15px; border: 1px solid #edf0e9; border-radius: 11px; background: white; box-shadow: 0 12px 35px #20372b18; }
+    .floating-icon { display: grid; width: 31px; height: 31px; place-items: center; border-radius: 9px; background: var(--lime); color: var(--green-dark); font-size: 14px; font-weight: 800; }
+    .floating-note strong { display: block; font-size: 10px; }
+    .floating-note small { color: #849087; font-size: 8px; }
+    .features { padding: 85px 0 92px; }
+    .section-intro { max-width: 600px; margin: auto; text-align: center; }
+    .section-intro .eyebrow { justify-content: center; }
+    h2 { margin: 13px 0 10px; font-size: clamp(29px, 3.2vw, 39px); line-height: 1.15; letter-spacing: -1.6px; }
+    .section-intro p { margin: 0; color: var(--muted); font-size: 14px; }
+    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 42px; }
+    .feature { padding: 23px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    .feature-icon { display: grid; width: 39px; height: 39px; place-items: center; border-radius: 11px; background: #edf3e6; color: var(--green); }
+    .feature-icon svg { width: 19px; height: 19px; }
+    .feature h3 { margin: 18px 0 6px; font-size: 15px; letter-spacing: -.2px; }
+    .feature p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 35px 40px; border-radius: 15px; background: var(--forest); color: #f3f7ef; }
+    .cta h2 { margin: 0 0 7px; font-size: 27px; letter-spacing: -1px; }
+    .cta p { margin: 0; color: #c1d2c9; font-size: 13px; }
+    .cta .button { flex-shrink: 0; background: var(--mint); color: var(--forest); }
+    .cta .button:hover { background: var(--mint-hover); }
+    footer { display: flex; justify-content: space-between; gap: 20px; padding: 31px 0; color: #7c8780; font-size: 11px; }
+    footer .brand { color: var(--ink); font-size: 13px; }
+    footer .brand-mark { width: 27px; height: 27px; border-radius: 8px; }
+    footer .brand-mark svg { width: 15px; height: 15px; }
+    @media (max-width: 850px) {
+      .hero { grid-template-columns: 1fr 1fr; gap: 24px; padding: 52px 0 65px; }
+      .preview { padding: 12px; }
+      .floating-note { right: -9px; }
+    }
+    @media (max-width: 650px) {
+      .shell { width: min(100% - 34px, 480px); }
+      .ambient-orb { width: min(86vw, 430px); opacity: .56; filter: blur(22px); }
+      .topbar { height: 70px; }
+      .top-links > a:not(.button) { display: none; }
+      .top-links { gap: 0; }
+      .top-links .button { min-height: 38px; padding: 0 13px; font-size: 11px; }
+      .brand { font-size: 15px; }
+      .brand-mark { width: 34px; height: 34px; }
+      .hero { grid-template-columns: 1fr; gap: 40px; padding: 47px 0 55px; }
+      h1 { max-width: 420px; font-size: 48px; letter-spacing: -2.8px; }
+      .hero-copy { font-size: 14px; }
+      .hero-actions { gap: 17px; margin-top: 23px; }
+      .quick-note { margin-top: 22px; }
+      .preview-wrap { margin: 0 8px 0 0; padding-left: 0; }
+      .preview-wrap::before { right: -14px; }
+      .floating-note { right: -10px; bottom: -16px; }
+      .features { padding: 65px 0; }
+      .feature-grid { grid-template-columns: 1fr; gap: 11px; margin-top: 28px; }
+      .feature { display: grid; grid-template-columns: 40px 1fr; column-gap: 13px; padding: 17px; }
+      .feature-icon { grid-row: span 2; }
+      .feature h3 { align-self: end; margin: 0 0 4px; }
+      .feature p { grid-column: 2; }
+      .cta { align-items: flex-start; flex-direction: column; padding: 27px 23px; }
+      .cta h2 { font-size: 23px; }
+      footer { flex-direction: column; padding: 25px 0; }
+    }
+    @media (max-width: 400px) {
+      .top-links .button { padding: 0 10px; font-size: 10px; }
+      h1 { font-size: 42px; letter-spacing: -2.4px; }
+      .hero-actions { align-items: stretch; flex-direction: column; gap: 12px; }
+      .hero-actions .button { width: 100%; }
+      .preview-metrics { gap: 5px; }
+      .mini-card { min-width: 0; padding: 9px 6px; }
+      .mini-value { font-size: 11px; letter-spacing: -.3px; }
+      .mini-label { font-size: 7px; }
+      .preview-lower { grid-template-columns: 1fr; }
+      .cta .button { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .ambient-orb { animation-duration: 36s; } .button { transition: none; } }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="ambient-orb one"></span>
+    <span class="ambient-orb two"></span>
+  </div>
+  <header class="shell topbar">
+    <a class="brand" href="{{ url_for('landing') }}" aria-label="Stockroom home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 8.5 12 4l8 4.5v9L12 22l-8-4.5v-9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m4.5 8.5 7.5 4 7.5-4M12 13v8" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+      <span>Stockroom</span>
+    </a>
+    <nav class="top-links" aria-label="Main navigation">
+      <a href="#features">What it does</a>
+      <a href="#how-it-helps">For your shop</a>
+      <a class="button small" href="{{ url_for('home') }}">Open workspace <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="shell hero" id="how-it-helps">
+      <div>
+        <div class="eyebrow">A clearer view of your shop</div>
+        <h1>Good shop days start with <em>good records.</em></h1>
+        <p class="hero-copy">Keep your stock, sales and daily numbers together. Stockroom makes it easier to see what you have and keep your shop moving.</p>
+        <div class="hero-actions">
+          <a class="button" href="{{ url_for('home') }}">Go to your workspace <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="text-link" href="#features">See how it works <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 8 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        </div>
+        <div class="quick-note"><span aria-hidden="true">✓</span><span>Simple tools for everyday shop work</span></div>
+      </div>
+
+      <div class="preview-wrap" aria-label="Illustration of the Stockroom inventory dashboard">
+        <div class="preview">
+          <div class="preview-top">
+            <div><div class="preview-title">Shop overview</div><div class="preview-caption">Sample dashboard preview</div></div>
+            <span class="preview-date">Today&nbsp;⌄</span>
+          </div>
+          <div class="preview-metrics">
+            <div class="mini-card"><span class="mini-label">Sales today</span><strong class="mini-value">KSh 8,450</strong><span class="mini-change">Recorded sales</span></div>
+            <div class="mini-card"><span class="mini-label">Profit today</span><strong class="mini-value">KSh 2,180</strong><span class="mini-change">From sold items</span></div>
+            <div class="mini-card"><span class="mini-label">Stock value</span><strong class="mini-value">KSh 34,600</strong><span class="mini-change">Current inventory</span></div>
+          </div>
+          <div class="preview-section-title">Stock at a glance</div>
+          <table class="preview-table" aria-hidden="true">
+            <thead><tr><th>PRODUCT</th><th>SELLING PRICE</th><th>AVAILABLE</th></tr></thead>
+            <tbody>
+              <tr><td><span class="product"><span class="product-icon">▦</span>Tea leaves</span></td><td>KSh 250</td><td><span class="stock-tag">24 units</span></td></tr>
+              <tr><td><span class="product"><span class="product-icon">▦</span>Cooking oil</span></td><td>KSh 320</td><td><span class="stock-tag low">4 units</span></td></tr>
+              <tr><td><span class="product"><span class="product-icon">▦</span>Maize flour</span></td><td>KSh 180</td><td><span class="stock-tag">16 units</span></td></tr>
+            </tbody>
+          </table>
+          <div class="preview-lower">
+            <div class="lower-card">
+              <div class="lower-head"><strong>Sales report</strong><span>Today</span></div>
+              <div class="sale-line"><span>Tea leaves · 2 sold</span><strong>KSh 500</strong></div>
+              <div class="sale-line"><span>Maize flour · 3 sold</span><strong>KSh 540</strong></div>
+            </div>
+            <div class="lower-card">
+              <div class="lower-head"><strong>Payment</strong><span>Recorded</span></div>
+              <div class="payment-row"><span>M-Pesa</span><b>KSh 500</b></div>
+              <div class="payment-row"><span>Cash</span><b>KSh 540</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="floating-note"><span class="floating-icon">↗</span><span><strong>Stock is easy to check</strong><small>See what's available at a glance</small></span></div>
+      </div>
+    </section>
+
+    <section class="shell features" id="features">
+      <div class="section-intro">
+        <div class="eyebrow">Your daily workflow</div>
+        <h2>Start with stock. Finish with a clear sales picture.</h2>
+        <p>Use these three steps to keep your shop records up to date.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m4.5 7.5 7.5 4 7.5-4M12 12v9" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+          <h3>Add and update stock</h3><p>Enter your products, adjust quantities and check which items are running low.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5zM8 8h8M8 12h3m2 0h3m-8 4h3m2 0h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h3>Record each sale</h3><p>Log units sold, sale price and payment method while updating your stock automatically.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 6h3v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h3>Review sales and profit</h3><p>Choose a day or month, then filter the report by payment method.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="shell cta">
+      <div><h2>Ready to get your shop in order?</h2><p>Open your workspace and start with the stock you have today.</p></div>
+      <a class="button" href="{{ url_for('home') }}">Open Stockroom <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </section>
+  </main>
+
+  <footer class="shell">
+    <a class="brand" href="{{ url_for('landing') }}"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 8.5 12 4l8 4.5v9L12 22l-8-4.5v-9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m4.5 8.5 7.5 4 7.5-4M12 13v8" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span>Stockroom</span></a>
+    <span>Simple shop management</span>
+  </footer>
+</body>
+</html>
